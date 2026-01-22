@@ -1,47 +1,96 @@
-<x-guest-layout>
+@php
+    $left_image = '/images/ikanbakar1.png';
+@endphp
+@extends('layouts.auth')
+
+@section('form_header')
+    <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-1">Selamat Datang</h2>
+    <p class="text-sm text-gray-500">Silakan masuk ke akun Anda.</p>
+@endsection
+
+@section('content')
+    <!-- Google Login -->
+    <div class="mt-1">
+        <a href="{{ route('auth.google') }}"
+            class="w-full flex items-center justify-center px-4 py-2.5 border border-gray-200 rounded-xl shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-all duration-200 group">
+            <img class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform"
+                src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google logo">
+            Masuk dengan Google
+        </a>
+    </div>
+
+    <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-100"></div>
+        </div>
+        <div class="relative flex justify-center text-xs">
+            <span class="px-4 bg-white text-gray-400">Atau masuk dengan email</span>
+        </div>
+    </div>
+
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if (session('status'))
+        <div class="mb-6 p-4 rounded-xl bg-green-50 text-green-700 text-sm border border-green-100">
+            {{ session('status') }}
+        </div>
+    @endif
 
-    <form method="POST" action="{{ route('login') }}">
+    @if (session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-green-50 text-green-700 text-sm border border-green-100">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="mb-6 p-4 rounded-xl bg-red-50 text-red-700 text-sm border border-red-100">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    <form class="space-y-5" action="{{ route('login') }}" method="POST">
         @csrf
-
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all placeholder:text-gray-300"
+                placeholder="nama@email.com" value="{{ old('email') }}">
+            @error('email')
+                <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <label for="password" class="text-sm font-semibold text-gray-700">Password</label>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}"
+                        class="text-xs font-semibold text-orange-600 hover:text-orange-700">
+                        Lupa password?
+                    </a>
+                @endif
+            </div>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all placeholder:text-gray-300"
+                placeholder="••••••••">
+            @error('password')
+                <p class="text-red-500 text-xs mt-1 font-medium">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <button type="submit"
+            class="w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 shadow-lg shadow-orange-600/20 transition-all duration-200 active:scale-[0.98]">
+            Masuk ke Akun
+        </button>
     </form>
-</x-guest-layout>
+@endsection
+
+@section('form_footer')
+    <div class="mt-10 text-center">
+        <p class="text-sm text-gray-500">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="font-bold text-orange-600 hover:text-orange-700 ml-1">
+                Daftar sekarang gratis
+            </a>
+        </p>
+    </div>
+@endsection
