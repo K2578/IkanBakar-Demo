@@ -4,7 +4,15 @@
 @extends('layouts.auth')
 
 @section('form_header')
-    <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-1">Daftar Akun</h2>
+    <div class="flex items-center justify-between mb-1">
+        <h2 class="text-2xl lg:text-3xl font-bold text-gray-900">Daftar Akun</h2>
+        <a href="{{ url('/') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700 flex items-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Beranda
+        </a>
+    </div>
     <p class="text-sm text-gray-500">Bergabunglah dengan Ikan Bakar Nusantara.</p>
 @endsection
 

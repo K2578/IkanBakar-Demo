@@ -11,15 +11,13 @@ class OrderController extends Controller
 {
     public function index()
     {
-        // Placeholder for orders
-        // $orders = Auth::user()->orders()->latest()->paginate(10);
-        $orders = collect([]);
+        $orders = Auth::user()->orders()->with('items.menu')->latest()->paginate(10);
         return view('user.orders.index', compact('orders'));
     }
 
     public function show($id)
     {
-        // Placeholder
-        return view('user.orders.show');
+        $order = Auth::user()->orders()->with('items.menu')->findOrFail($id);
+        return view('user.orders.show', compact('order'));
     }
 }

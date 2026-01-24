@@ -30,7 +30,10 @@
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 @php
-                    $menus = \App\Models\Menu::where('status', 'Tersedia')->take(6)->get();
+                    $menus = \App\Models\Menu::where('status', 'Tersedia')
+                                ->where('is_favorite', true)
+                                ->take(6)
+                                ->get();
                 @endphp
 
                 @foreach ($menus as $menu)

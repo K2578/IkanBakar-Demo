@@ -131,7 +131,7 @@
                                         <div>
                                             <p class="text-sm text-gray-500 mb-1">Total Pembayaran</p>
                                             <p class="text-2xl font-bold text-orange-600">Rp
-                                                {{ number_format($order->total, 0, ',', '.') }}</p>
+                                                {{ number_format($order->total_price, 0, ',', '.') }}</p>
                                         </div>
                                         <a href="{{ route('user.orders.show', $order->id) }}"
                                             class="bg-gray-100 hover:bg-orange-600 hover:text-white text-gray-700 px-6 py-3 rounded-lg transition font-medium">

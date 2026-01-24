@@ -60,6 +60,25 @@
                             </label>
                         </div>
                     </div>
+                    
+                    <!-- Is Favorite -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Menu Favorit</label>
+                        <div class="flex space-x-4 mt-3">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="is_favorite" value="1"
+                                    {{ old('is_favorite', $menu->is_favorite ?? 0) == 1 ? 'checked' : '' }}
+                                    class="form-radio h-5 w-5 text-orange-600 border-gray-300 focus:ring-orange-500">
+                                <span class="ml-2 text-gray-700 font-medium">Ya</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="is_favorite" value="0"
+                                    {{ old('is_favorite', $menu->is_favorite ?? 0) == 0 ? 'checked' : '' }}
+                                    class="form-radio h-5 w-5 text-gray-400 border-gray-300 focus:ring-gray-500">
+                                <span class="ml-2 text-gray-700 font-medium">Tidak</span>
+                            </label>
+                        </div>
+                    </div>
 
                     <!-- Image Upload -->
                     <div>

@@ -1,108 +1,123 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="pt-28 pb-20 bg-gradient-to-b from-orange-50 to-gray-50 min-h-screen">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <div class="pt-28 pb-20 bg-gradient-to-br from-gray-50 via-orange-50/30 to-white min-h-screen font-sans">
         <div class="max-w-7xl mx-auto px-6">
-            <!-- Header Section -->
+            
             <div class="text-center mb-12">
-                <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-                    <i class="fas fa-fire text-orange-600"></i> Menu Ikan Bakar
+                <span class="text-orange-600 font-semibold tracking-widest uppercase text-sm">Pilihan Terbaik</span>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mt-2 mb-4">
+                    <i class="fas fa-fire text-orange-600 mr-2"></i>Menu Ikan Bakar
                 </h1>
-                <p class="text-gray-600 text-lg">Pilih menu favorit Anda dari berbagai pilihan ikan bakar terbaik</p>
+                <p class="text-gray-500 text-lg max-w-2xl mx-auto">Nikmati kelezatan ikan bakar bumbu autentik yang dipanggang dengan arang pilihan.</p>
             </div>
 
-            <!-- Search and Filter Section -->
-            <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
-                <div class="flex flex-col md:flex-row gap-4">
-                    <!-- Search -->
-                    <div class="flex-1">
-                        <div class="relative">
-                            <input type="text" id="searchMenu" placeholder="Cari menu..."
-                                class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                        </div>
-                    </div>
-
-                    <!-- Status Filter -->
-                    <div class="md:w-48">
-                        <select id="statusFilter"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                            <option value="">Semua Status</option>
-                            <option value="Tersedia">Tersedia</option>
-                            <option value="Habis">Habis</option>
-                        </select>
-                    </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-10 flex flex-col md:flex-row gap-4 items-center">
+                <div class="relative flex-1 w-full">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchMenu" placeholder="Cari menu favorit Anda..."
+                        class="w-full pl-11 pr-4 py-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-orange-500 transition-all">
+                </div>
+                <div class="w-full md:w-48">
+                    <select id="statusFilter"
+                        class="w-full px-4 py-3 bg-gray-50 border-none rounded-xl focus:ring-2 focus:ring-orange-500 transition-all text-gray-600 font-medium">
+                        <option value="">Semua Status</option>
+                        <option value="Tersedia">Tersedia</option>
+                        <option value="Habis">Habis</option>
+                    </select>
                 </div>
             </div>
 
-            <!-- Menu Grid -->
             <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                @forelse (\App\Models\Menu::where('status', 'Tersedia')->get() as $menu)
-                    <!-- Menu Card -->
-                    <div class="menu-item bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full overflow-hidden"
+                @forelse (\App\Models\Menu::all() as $menu)
+                    <div class="menu-item group bg-white rounded-[2rem] p-4 border border-transparent hover:border-orange-100 hover:shadow-[0_20px_40px_-15px_rgba(255,115,36,0.15)] transition-all duration-500 flex flex-col h-full relative"
                         data-name="{{ strtolower($menu->name) }}" data-status="{{ $menu->status }}">
-                        <!-- Image -->
-                        <div class="relative overflow-hidden h-56">
+                        
+                        <div class="relative overflow-hidden rounded-[1.5rem] h-56 mb-6 shadow-inner bg-gray-100">
                             <img src="{{ Str::startsWith($menu->image, 'http') ? $menu->image : asset($menu->image) }}"
                                 alt="{{ $menu->name }}"
-                                class="w-full h-full object-cover transform hover:scale-110 transition duration-500">
-
-                            <!-- Status Badge -->
+                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-out">
+                            
                             <div class="absolute top-4 right-4">
-                                <span
-                                    class="px-3 py-1 rounded-full text-xs font-bold shadow-lg {{ $menu->status == 'Tersedia' ? 'bg-green-500 text-white' : 'bg-red-500 text-white' }}">
-                                    <i
-                                        class="fas {{ $menu->status == 'Tersedia' ? 'fa-check-circle' : 'fa-times-circle' }} mr-1"></i>
+                                <span class="backdrop-blur-xl px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest shadow-xl
+                                    {{ $menu->status == 'Tersedia' ? 'bg-white/80 text-green-600' : 'bg-red-500/90 text-white' }}">
                                     {{ $menu->status }}
                                 </span>
                             </div>
-
                         </div>
 
-                        <!-- Content -->
-                        <div class="p-6 flex flex-col flex-grow">
-                            <h3 class="text-xl font-bold text-gray-800 mb-2">{{ $menu->name }}</h3>
-                            <p class="text-gray-600 text-sm mb-4 line-clamp-2 flex-grow">{{ $menu->description }}</p>
+                        <div class="px-2 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-extrabold text-gray-900 mb-2 group-hover:text-orange-600 transition-colors tracking-tight">
+                                {{ $menu->name }}
+                            </h3>
+                            <p class="text-gray-400 text-sm leading-relaxed mb-6 line-clamp-2 font-medium flex-grow">
+                                {{ $menu->description }}
+                            </p>
 
-                            <!-- Price and Action -->
-                            <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
-                                <div>
-                                    <p class="text-xs text-gray-500 mb-1">Harga</p>
-                                    <p class="text-2xl font-bold text-orange-600">
-                                        Rp {{ number_format($menu->price, 0, ',', '.') }}
-                                    </p>
+                            <div class="mt-auto">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex flex-col">
+                                        <p class="text-[10px] font-black text-gray-300 uppercase tracking-widest mb-0.5">Harga</p>
+                                        <div class="flex items-baseline gap-1">
+                                            <span class="text-orange-500 font-bold text-sm">Rp</span>
+                                            <span class="text-2xl font-black text-gray-900 tracking-tighter">
+                                                {{ number_format($menu->price, 0, ',', '.') }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    @if ($menu->status == 'Tersedia')
+                                    <div class="flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-100">
+                                        <button onclick="updateQuantity(this, -1)" 
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-500 hover:text-red-500 active:scale-90 transition-all border border-gray-100">
+                                            <i class="fas fa-minus text-[10px]"></i>
+                                        </button>
+                                        
+                                        <input type="number" value="1" min="1" readonly
+                                            class="w-8 text-center bg-transparent border-none focus:ring-0 font-black text-gray-800 p-0 text-base quantity-input">
+                                        
+                                        <button onclick="updateQuantity(this, 1)" 
+                                            class="w-8 h-8 flex items-center justify-center rounded-lg bg-white shadow-sm text-gray-500 hover:text-orange-600 active:scale-90 transition-all border border-gray-100">
+                                            <i class="fas fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                    @endif
                                 </div>
+
                                 @if ($menu->status == 'Tersedia')
-                                    <button
-                                        class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-semibold transition shadow-lg hover:shadow-xl">
-                                        <i class="fas fa-shopping-cart mr-2"></i>Pesan
+                                    <button onclick="addToCart(this, '{{ $menu->id }}', '{{ $menu->name }}', {{ $menu->price }})"
+                                        class="w-full bg-gray-900 hover:bg-orange-600 text-white py-4 rounded-[1.2rem] font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-orange-200">
+                                        <i class="fas fa-shopping-basket text-sm"></i>
+                                        <span class="text-sm tracking-wide">Add to Cart</span>
                                     </button>
                                 @else
                                     <button disabled
-                                        class="bg-gray-300 text-gray-500 px-6 py-3 rounded-lg font-semibold cursor-not-allowed">
-                                        <i class="fas fa-ban mr-2"></i>Habis
+                                        class="w-full bg-gray-100 text-gray-400 py-4 rounded-[1.2rem] font-bold cursor-not-allowed flex items-center justify-center gap-2 text-sm">
+                                        <i class="fas fa-box-open"></i> Stok Habis
                                     </button>
                                 @endif
                             </div>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full text-center py-20">
-                        <i class="fas fa-utensils text-6xl text-gray-300 mb-4"></i>
-                        <p class="text-gray-500 text-lg">Belum ada menu tersedia</p>
+                    <div class="col-span-full text-center py-20 bg-white rounded-[2rem] border-2 border-dashed border-gray-100">
+                        <i class="fas fa-utensils text-4xl text-gray-200 mb-4"></i>
+                        <p class="text-gray-500 text-lg font-medium">Belum ada menu yang tersedia</p>
                     </div>
                 @endforelse
             </div>
 
-            <!-- No Results Message -->
             <div id="noResults" class="hidden text-center py-20">
-                <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
-                <p class="text-gray-500 text-lg">Tidak ada menu yang ditemukan</p>
+                <i class="fas fa-search text-6xl text-gray-200 mb-4"></i>
+                <p class="text-gray-500 text-xl font-medium font-sans">Ups! Menu tidak ditemukan</p>
+                <button onclick="resetFilters()" class="mt-4 text-orange-600 font-bold hover:underline font-sans uppercase text-xs tracking-widest">Lihat semua menu</button>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript for Search and Filter -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchInput = document.getElementById('searchMenu');
@@ -119,19 +134,17 @@
                 menuItems.forEach(item => {
                     const name = item.dataset.name;
                     const status = item.dataset.status;
-
                     const matchesSearch = name.includes(searchTerm);
                     const matchesStatus = !statusValue || status === statusValue;
 
                     if (matchesSearch && matchesStatus) {
-                        item.classList.remove('hidden');
+                        item.style.display = 'flex';
                         visibleCount++;
                     } else {
-                        item.classList.add('hidden');
+                        item.style.display = 'none';
                     }
                 });
 
-                // Show/hide no results message
                 if (visibleCount === 0) {
                     menuGrid.classList.add('hidden');
                     noResults.classList.remove('hidden');
@@ -141,17 +154,96 @@
                 }
             }
 
+            window.updateQuantity = function(btn, change) {
+                const input = btn.parentNode.querySelector('.quantity-input');
+                let newValue = parseInt(input.value) + change;
+                if (newValue < 1) newValue = 1;
+                input.value = newValue;
+
+                // Visual Feedback
+                input.style.transform = "scale(1.2)";
+                input.style.color = "#ea580c";
+                setTimeout(() => {
+                    input.style.transform = "scale(1)";
+                    input.style.color = "#1f2937";
+                }, 150);
+            };
+
+            const isLoggedIn = {{ auth()->check() ? 'true' : 'false' }};
+
+            window.addToCart = async function(btn, id, name, price) {
+                if (!isLoggedIn) {
+                    alert('Silakan login terlebih dahulu.');
+                    window.location.href = "{{ route('login') }}";
+                    return;
+                }
+
+                const quantityInput = btn.closest('.menu-item').querySelector('.quantity-input');
+                const quantity = parseInt(quantityInput.value);
+                const total = price * quantity;
+
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-circle-notch animate-spin text-sm"></i>';
+                btn.disabled = true;
+                
+                try {
+                    const response = await fetch("{{ route('user.cart.store') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: JSON.stringify({
+                            menu_id: id,
+                            quantity: quantity
+                        })
+                    });
+
+                    if (response.ok) {
+                        alert('Menu telah ditambahkan ke keranjang');
+                        if(quantityInput) quantityInput.value = 1;
+                    } else {
+                         const data = await response.json();
+                         alert('Gagal: ' + (data.message || 'Terjadi kesalahan'));
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert('Gagal menghubungi server. Pastikan Anda terhubung ke internet.');
+                } finally {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }
+            };
+
+            window.resetFilters = function() {
+                searchInput.value = '';
+                statusFilter.value = '';
+                filterMenus();
+            }
+
             searchInput.addEventListener('input', filterMenus);
             statusFilter.addEventListener('change', filterMenus);
         });
     </script>
 
     <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
         .line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        .quantity-input {
+            transition: all 0.2s ease;
         }
     </style>
 @endsection

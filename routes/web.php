@@ -30,6 +30,8 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth'])->prefix('user')->name('user.')->group(function () {
     Route::get('/orders', [\App\Http\Controllers\User\OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [\App\Http\Controllers\User\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/cart/checkout', [\App\Http\Controllers\User\CartController::class, 'checkout'])->name('cart.checkout');
+    Route::resource('cart', \App\Http\Controllers\User\CartController::class);
 });
 
 Route::middleware('auth')->group(function () {
@@ -41,7 +43,6 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::resource('menus', \App\Http\Controllers\Admin\MenuController::class);
-    // Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class);
     Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class);
 });
 

@@ -21,8 +21,8 @@ class MenuController extends Controller
         }
 
         $menus = $query->latest()->paginate(10);
-        // $categories = Category::all();
-
+        $menus = $query->latest()->paginate(10);
+        
         return view('admin.menus.index', compact('menus'));
     }
 
@@ -31,7 +31,6 @@ class MenuController extends Controller
      */
     public function create()
     {
-        // $categories = Category::all();
         return view('admin.menus.form');
     }
 
@@ -44,8 +43,8 @@ class MenuController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric',
             'description' => 'required',
-            // 'category_id' => 'required|exists:categories,id', // Validating category_id
             'status' => 'required|in:Tersedia,Habis',
+            'is_favorite' => 'required|boolean',
             'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
@@ -65,7 +64,6 @@ class MenuController extends Controller
      */
     public function edit(Menu $menu)
     {
-        // $categories = Category::all();
         return view('admin.menus.form', compact('menu'));
     }
 
@@ -78,8 +76,8 @@ class MenuController extends Controller
             'name' => 'required|string|max:255',
             'price' => 'required|numeric',
             'description' => 'required',
-            // 'category_id' => 'required|exists:categories,id',
             'status' => 'required|in:Tersedia,Habis',
+            'is_favorite' => 'required|boolean',
             'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 

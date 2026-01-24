@@ -11,11 +11,6 @@ class Menu extends Model
         'price',
         'description',
         'image',
-        'category_id', // Changed from category to category_id
+        'is_favorite',
     ];
-
-    public function category()
-    {
-        return $this->belongsTo(Category::class);
-    }
 }

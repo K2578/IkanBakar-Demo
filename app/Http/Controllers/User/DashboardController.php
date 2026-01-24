@@ -11,6 +11,6 @@ class DashboardController extends Controller
     public function index()
     {
         // For now, we'll just pass the user. Later we can add stats.
-        return view('dashboard');
+        return view('user.dashboard');
     }
 }
