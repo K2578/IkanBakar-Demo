@@ -97,9 +97,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-orange-500">
                         <div class="flex items-center justify-between">
+
                             <div>
                                 <p class="text-sm text-gray-500 mb-1 font-medium">Total Pesanan</p>
-                                <p class="text-3xl font-bold text-gray-800">0</p>
+                                <p class="text-3xl font-bold text-gray-800">{{ $totalOrders }}</p>
                                 <p class="text-xs text-gray-400 mt-1">Semua waktu</p>
                             </div>
                             <div class="bg-orange-100 p-4 rounded-full">
@@ -112,7 +113,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-gray-500 mb-1 font-medium">Pesanan Aktif</p>
-                                <p class="text-3xl font-bold text-gray-800">0</p>
+                                <p class="text-3xl font-bold text-gray-800">{{ $activeOrders }}</p>
                                 <p class="text-xs text-gray-400 mt-1">Sedang diproses</p>
                             </div>
                             <div class="bg-blue-100 p-4 rounded-full">
@@ -125,7 +126,7 @@
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-gray-500 mb-1 font-medium">Pesanan Selesai</p>
-                                <p class="text-3xl font-bold text-gray-800">0</p>
+                                <p class="text-3xl font-bold text-gray-800">{{ $completedOrders }}</p>
                                 <p class="text-xs text-gray-400 mt-1">Berhasil diselesaikan</p>
                             </div>
                             <div class="bg-green-100 p-4 rounded-full">
@@ -168,13 +169,41 @@
                         <a href="{{ route('user.orders.index') }}"
                             class="text-sm text-orange-600 hover:text-orange-700 font-medium">Lihat Semua →</a>
                     </div>
-                    <div class="text-center py-12">
-                        <div class="inline-block p-6 bg-gray-50 rounded-full mb-4">
-                            <i class="fas fa-inbox text-5xl text-gray-300"></i>
+                    @if($recentOrders->count() > 0)
+                        <div class="space-y-4">
+                            @foreach($recentOrders as $order)
+                                <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="p-3 bg-{{ $order->payment_status === 'paid' ? 'green' : 'yellow' }}-100 rounded-full">
+                                            <i class="fas fa-{{ $order->payment_status === 'paid' ? 'check' : 'hourglass-half' }} text-{{ $order->payment_status === 'paid' ? 'green' : 'yellow' }}-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Pesanan #{{ $order->id }}</p>
+                                            <p class="text-xs text-gray-500">{{ $order->created_at->format('d M Y, H:i') }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-bold text-orange-600">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                                        <span class="inline-block px-2 py-1 text-xs rounded-full 
+                                            {{ $order->payment_status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
+                                            {{ ucfirst($order->status) }}
+                                        </span>
+                                    </div>
+                                    <a href="{{ route('user.orders.show', $order->id) }}" class="ml-4 text-gray-400 hover:text-orange-600">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                            @endforeach
                         </div>
-                        <p class="text-gray-500 font-medium mb-2">Belum ada aktivitas</p>
-                        <p class="text-sm text-gray-400">Pesanan Anda akan muncul di sini</p>
-                    </div>
+                    @else
+                        <div class="text-center py-12">
+                            <div class="inline-block p-6 bg-gray-50 rounded-full mb-4">
+                                <i class="fas fa-inbox text-5xl text-gray-300"></i>
+                            </div>
+                            <p class="text-gray-500 font-medium mb-2">Belum ada aktivitas</p>
+                            <p class="text-sm text-gray-400">Pesanan Anda akan muncul di sini</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </main>

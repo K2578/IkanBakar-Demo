@@ -75,32 +75,67 @@ class CartController extends Controller
             return redirect()->back()->with('error', 'Keranjang Anda kosong.');
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $carts) {
-            $totalPrice = $carts->sum(function ($cart) {
-                return $cart->menu->price * $cart->jumlah;
+        // Generate External ID (must be unique)
+        $external_id = 'order-' . time() . '-' . $user->id;
+
+        try {
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($user, $carts, $external_id) {
+                $totalPrice = $carts->sum(function ($cart) {
+                    return $cart->menu->price * $cart->jumlah;
+                });
+
+                // Create Order in Pending State
+                $order = \App\Models\Order::create([
+                    'user_id' => $user->id,
+                    'customer_name' => $user->name,
+                    'total_price' => $totalPrice,
+                    'status' => 'pending',
+                    'payment_status' => 'unpaid',
+                    'xendit_invoice_id' => null, // Will update after invoice creation
+                    'payment_url' => null
+                ]);
+
+                foreach ($carts as $cart) {
+                    \App\Models\OrderItem::create([
+                        'order_id' => $order->id,
+                        'menu_id' => $cart->menu_id,
+                        'quantity' => $cart->jumlah,
+                        'price' => $cart->menu->price
+                    ]);
+                }
+
+                // Setup Xendit
+                \Xendit\Configuration::setXenditKey(env('XENDIT_SECRET_KEY'));
+                $apiInstance = new \Xendit\Invoice\InvoiceApi();
+                
+                $create_invoice_request = new \Xendit\Invoice\CreateInvoiceRequest([
+                    'external_id' => (string) $external_id,
+                    'amount' => $totalPrice,
+                    'payer_email' => $user->email,
+                    'description' => "Payment for Order #{$order->id} by {$user->name}",
+                    'invoice_duration' => 172800, // 48 hours
+                    'currency' => 'IDR',
+                    'success_redirect_url' => route('user.orders.show', $order->id),
+                    'failure_redirect_url' => route('user.orders.index')
+                ]);
+
+                $invoice = $apiInstance->createInvoice($create_invoice_request);
+
+                // Update Order with Invoice Details
+                $order->update([
+                    'xendit_invoice_id' => $invoice['id'],
+                    'payment_url' => $invoice['invoice_url']
+                ]);
+
+                // Clear Cart
+                \App\Models\Cart::where('user_id', $user->id)->delete();
+
+                // Redirect to Xendit Payment Page
+                return redirect($invoice['invoice_url']);
             });
 
-            $order = \App\Models\Order::create([
-                'user_id' => $user->id,
-                'customer_name' => $user->name,
-                'total_price' => $totalPrice,
-                'status' => 'pending',
-                'payment_status' => 'unpaid'
-            ]);
-
-            foreach ($carts as $cart) {
-                \App\Models\OrderItem::create([
-                    'order_id' => $order->id,
-                    'menu_id' => $cart->menu_id,
-                    'quantity' => $cart->jumlah,
-                    'price' => $cart->menu->price
-                ]);
-            }
-
-            // Clear Cart
-            \App\Models\Cart::where('user_id', $user->id)->delete();
-        });
-
-        return redirect()->route('user.orders.index')->with('success', 'Checkout berhasil! Pesanan Anda telah dibuat.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat memproses pembayaran: ' . $e->getMessage());
+        }
     }
 }

@@ -15,6 +15,8 @@ class Order extends Model
         'total_price',
         'status',
         'payment_status',
+        'xendit_invoice_id',
+        'payment_url',
     ];
 
     public function user()

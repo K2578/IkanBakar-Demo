@@ -10,7 +10,23 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // For now, we'll just pass the user. Later we can add stats.
-        return view('user.dashboard');
+        $user = Auth::user();
+        
+        // Stats
+        $totalOrders = \App\Models\Order::where('user_id', $user->id)->count();
+        $activeOrders = \App\Models\Order::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'processing', 'shipped'])
+            ->count();
+        $completedOrders = \App\Models\Order::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->count();
+
+        // Recent Activity (Last 5 orders)
+        $recentOrders = \App\Models\Order::where('user_id', $user->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('user.dashboard', compact('totalOrders', 'activeOrders', 'completedOrders', 'recentOrders'));
     }
 }
